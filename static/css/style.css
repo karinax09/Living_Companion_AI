@@ -6,7 +6,7 @@
 }
 
 body {
-    background-color: #0B1220;
+    background-color: #0b1220;
     color: #E2E8F0;
     font-family: Arial, sans-serif;
 }
@@ -54,23 +54,31 @@ body {
     letter-spacing: 1px;
 }
 
+/* Sidebar navigation */
+
 .sidebar .nav-link {
     color: #94A3B8;
+    background-color: transparent;
     border-radius: 8px;
     padding: 10px 12px;
     margin-bottom: 4px;
-    transition: 0.2s;
+    transition: all 0.2s ease;
 }
 
-.sidebar .nav-link:hover {
-    color: #E2E8F0;
-    background-color: #1E293B;
+/* Hover effect */
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active:hover {
+    color: #E2E8F0 !important;
+    background-color: #1E293B !important;
 }
 
+/* Active without hover */
 .sidebar .nav-link.active {
-    color: #BFDBFE;
-    background-color: #263B59;
+    color: #94A3B8;
+    background-color: transparent;
+    box-shadow: none;
 }
+
 
 .new-chat-btn {
     background-color: #263B59;
@@ -425,4 +433,56 @@ body {
         width: 42px;
         height: 42px;
     }
+}
+
+
+/* Daily note */
+
+.daily-note {
+    background-color: #172135;
+    border: 1px solid #233142;
+    border-radius: 10px;
+    padding: 13px;
+    margin-top: 14px;
+}
+
+.daily-note-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 9px;
+}
+
+.note-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.note-title h6 {
+    color: #BFDBFE;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.note-icon {
+    color: #fafafa;
+    font-size: 10px;
+}
+
+.note-date {
+    color: #64748B;
+    font-size: 7px;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.daily-note p {
+    color: #A7B4C7;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0;
 }
