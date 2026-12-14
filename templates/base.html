@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}AI Companion{% endblock %}</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <div class="app-container">
+
+           <!-- SIDEBAR -->
+       
+<aside class="sidebar offcanvas-lg offcanvas-start"
+       tabindex="-1"
+       id="sidebarMenu">
+
+    <div class="offcanvas-header d-lg-none">
+        <h5 class="offcanvas-title">AI Companion</h5>
+        <button type="button" class="btn-close btn-close-white"
+                data-bs-dismiss="offcanvas"></button>
+    </div>
+
+    <div class="offcanvas-body d-flex flex-column p-3">
+
+        <!-- Character photo -->
+        <div class="character-photo">
+            <img src="{{ url_for('static', filename='images/alan.jpeg') }}"
+                 alt="Алан">
+
+            <div class="photo-overlay">
+                <h5>Алан</h5>
+                <p>25 лет-Алматы</p>
+            </div>
+        </div>
+
+        <!-- Alan's daily life -->
+    <div class="daily-note">
+
+        <div class="daily-note-header">
+
+            <div class="note-title">
+                <span class="note-icon">✎</span>
+                <h6>Из жизни Алана</h6>
+            </div>
+
+        <span class="note-date">Сегодня</span>
+         </div>
+
+    <p>
+        Вчера поздно вернулся домой после работы.
+        Сегодня чуть не проспал первую пару.
+    </p>
+
+</div>
+
+        
+
+        <hr>
+
+        <!-- Mood -->
+        <div class="mood-card">
+            <h6 class="mood-title">Состояние Алана</h6>
+
+            <div class="mood-item">
+                <span>Настроение</span>
+                <span class="mood-value">Хорошее</span>
+            </div>
+
+            <div class="progress mb-3">
+                <div class="progress-bar mood-bar"
+                     style="width: 75%"></div>
+            </div>
+
+            <div class="mood-item">
+                <span>Энергия</span>
+                <span class="energy-value">Средняя</span>
+            </div>
+
+            <div class="progress">
+                <div class="progress-bar energy-bar"
+                     style="width: 55%"></div>
+            </div>
+        </div>
+
+    </div>
+</aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="chat-area">
+
+            {% block content %}
+            {% endblock %}
+
+        </main>
+
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>
