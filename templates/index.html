@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Companion</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- SIDEBAR -->
+       
+<aside class="sidebar offcanvas-lg offcanvas-start"
+       tabindex="-1"
+       id="sidebarMenu">
+
+    <div class="offcanvas-header d-lg-none">
+        <h5 class="offcanvas-title">AI Companion</h5>
+        <button type="button" class="btn-close btn-close-white"
+                data-bs-dismiss="offcanvas"></button>
+    </div>
+
+    <div class="offcanvas-body d-flex flex-column p-3">
+
+        <!-- Character photo -->
+        <div class="character-photo">
+            <img src="{{ url_for('static', filename='images/alan.jpeg') }}"
+                 alt="Алан">
+
+            <div class="photo-overlay">
+                <h5>Алан</h5>
+                <span><span class="online-dot"></span> Онлайн</span>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <a href="#" class="btn new-chat-btn my-3">
+            + Новый диалог
+        </a>
+
+        <div class="sidebar-section mb-2">МЕНЮ</div>
+
+        <ul class="nav nav-pills flex-column">
+
+            <li class="nav-item">
+                <a href="#" class="nav-link active">
+                    Об Алане
+                </a>
+            </li>
+
+            <li>
+                <a href="#" class="nav-link">
+                    История чатов
+                </a>
+            </li>
+
+            <li>
+                <a href="#" class="nav-link">
+                    Окружение
+                </a>
+            </li>
+
+        </ul>
+
+        <hr>
+
+        <!-- Mood -->
+        <div class="mood-card">
+            <h6 class="mood-title">Состояние Алана</h6>
+
+            <div class="mood-item">
+                <span>Настроение</span>
+                <span class="mood-value">Хорошее</span>
+            </div>
+
+            <div class="progress mb-3">
+                <div class="progress-bar mood-bar"
+                     style="width: 75%"></div>
+            </div>
+
+            <div class="mood-item">
+                <span>Энергия</span>
+                <span class="energy-value">Средняя</span>
+            </div>
+
+            <div class="progress">
+                <div class="progress-bar energy-bar"
+                     style="width: 55%"></div>
+            </div>
+        </div>
+
+    </div>
+</aside>
+
+
+<!-- MAIN CHAT -->
+<main class="chat-area">
+
+    <!-- Chat header -->
+    <header class="chat-header">
+
+        <button class="btn menu-toggle d-lg-none"
+                type="button"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#sidebarMenu"
+                aria-controls="sidebarMenu">
+            ☰
+        </button>
+
+        <img src="{{ url_for('static', filename='images/alan_avatar.jpeg') }}"
+             alt="Алан"
+             class="chat-avatar">
+
+        <div class="character-info">
+            <h5>Алан</h5>
+
+            <span class="online-status">
+                <span class="online-dot"></span>
+                Онлайн
+            </span>
+        </div>
+
+        <button class="chat-more-btn"
+                type="button"
+                aria-label="Дополнительные действия">
+            •••
+        </button>
+
+    </header>
+
+    <!-- Messages -->
+    <section class="chat-messages">
+
+        <div class="welcome-message">
+            <div class="welcome-icon">✦</div>
+
+            <h4>Начни диалог с Аланом</h4>
+
+            <p>
+                Задай ему вопрос, поделись мыслями
+                или просто поговори.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- Message input -->
+    <footer class="chat-footer">
+
+        <div class="message-form">
+
+            <button type="button" class="attachment-btn">
+                📎
+            </button>
+
+            <input type="text"
+                   class="message-input"
+                   placeholder="Написать сообщение...">
+
+            <button type="button" class="send-btn">
+                ➤
+            </button>
+
+        </div>
+
+    </footer>
+
+</main>
+
+
+    </div>
+
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
