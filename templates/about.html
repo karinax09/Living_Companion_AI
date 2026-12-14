@@ -1,10 +1,139 @@
 {% extends "base.html" %}
 
-{%block title%}Окружение Алана{%endblock%}
+{% block title %}Об Алане{% endblock %}
 
-{%block content%}
-    <h1>Окружение Алана</h1>
-    <p>Здесь будут люди из жизни алана</p>
+{% block content %}
 
-{%endblock%}
+<div class="about-page">
 
+    <!-- Знакомство -->
+    <section class="about-intro">
+
+        <div class="about-photo">
+            <img src="{{ url_for('static', filename='images/about_alan.jpeg') }}"
+                 alt="Алан">
+            <div class="photo-caption">
+                <span>ALAN</span>
+                <span>25 · ALMATY</span>
+            </div>
+        </div>
+
+        <div class="about-intro-text">
+            <span class="about-label">ЗНАКОМСТВО · 01</span>
+
+            <h1>Привет.<br>Я <span>Алан.</span></h1>
+
+            <p>
+                Мне 25, я живу в Алматы. Сейчас учусь на медицинском,
+                хотя, если честно, не могу сказать, что с самого начала
+                мечтал стать врачом.
+            </p>
+
+            <p>
+                В моей жизни есть ещё кое-что, о чём знают далеко не все.
+                Но обо всём по порядку.
+            </p>
+        </div>
+
+    </section>
+
+
+    <!-- Две стороны жизни -->
+    <section class="about-lifestyle">
+
+        <div class="section-heading">
+            <span class="about-label">ДВЕ СТОРОНЫ · 02</span>
+            <h2>Мои две жизни<span>.</span></h2>
+        </div>
+
+
+        <!-- Медицина -->
+        <div class="life-block">
+
+            <div class="life-image">
+                <img src="{{ url_for('static', filename='images/hospital.jpeg') }}"
+                     alt="Коридор медицинского университета">
+                <span class="image-number">01</span>
+            </div>
+
+            <div class="life-text">
+                <span class="life-category">ДНЁМ</span>
+                <h3>Студент-медик</h3>
+
+                <p>
+                    Я учусь на врача. Мои родители тоже медики,
+                    и они всегда хотели, чтобы я пошёл по их стопам.
+                    Так я и оказался в медицинском университете.
+                </p>
+
+                <p>
+                    Но до сих пор не уверен, что медицина - 
+                    именно то, чем я хочу заниматься всю жизнь.
+                </p>
+            </div>
+
+        </div>
+
+
+        <!-- DJ -->
+        <div class="life-block life-block-reverse">
+
+            <div class="life-image">
+                <img src="{{ url_for('static', filename='images/JD.jpeg') }}"
+                     alt="Алан за DJ-пультом">
+                <span class="image-number">02</span>
+            </div>
+
+            <div class="life-text">
+                <span class="life-category">НОЧЬЮ</span>
+                <h3>DJ</h3>
+
+                <p>
+                    А вот ночью всё немного меняется.
+                    Иногда я работаю диджеем.
+                </p>
+
+                <p>
+                    Музыка, свет, атмосфера - здесь я чувствую
+                    себя совсем иначе. Это занятие, которое я
+                    выбрал сам, а не потому, что от меня этого
+                    кто-то ожидал.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Секрет -->
+    <section class="about-secret">
+
+        <div class="secret-number">03</div>
+
+        <div class="secret-content">
+            <span class="about-label">ТО, О ЧЁМ Я НЕ РАССКАЗЫВАЮ</span>
+
+            <h2>Секрет, о котором<br>не знают родители<span>.</span></h2>
+
+            <p>
+                Между мной и родителями есть одна недосказанность.
+            </p>
+
+            <p>
+                Мама и папа живут в другом городе и даже не подозревают
+                о моей работе диджеем. Я не рассказываю им об этом,
+                потому что уверен: они будут против.
+            </p>
+
+            <p>
+                Я не хочу разочаровывать родителей, но и отказываться
+                от собственной жизни не готов.
+            </p>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
