@@ -3,10 +3,6 @@
 
 {% block title %}Чат с Аланом{% endblock %}
 
-<body>
-
-    <div class="app-container">
-
 {% block content %}
     <!-- Chat header -->
     <header class="chat-header">
@@ -26,10 +22,11 @@
         <div class="character-info">
             <h5>Алан</h5>
 
-            <span class="online-status">
-                <span class="online-dot"></span>
-                Онлайн
-            </span>
+        <span class="online-status">
+            <span class="online-dot" id="statusDot"></span>
+            <span id="statusText">Онлайн</span>
+        </span>
+
         </div>
 
         <button class="chat-more-btn"
@@ -41,7 +38,27 @@
     </header>
 
     <!-- Messages -->
-    <section class="chat-messages">
+   <section class="chat-messages" id="chatMessages"
+         data-chat-id="{{ chat_id if chat_id is not none else '' }}">
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            {% if message[2] == 'user' %}
+                <div class="user-message">
+                    {{ message[3] }}
+                </div>
+
+            {% else %}
+                <div class="alan-message">
+                    {{ message[3] }}
+                </div>
+            {% endif %}
+
+        {% endfor %}
+
+    {% else %}
 
         <div class="welcome-message">
             <div class="welcome-icon">✦</div>
@@ -54,7 +71,9 @@
             </p>
         </div>
 
-    </section>
+    {% endif %}
+
+</section>
 
     <!-- Message input -->
     <footer class="chat-footer">
@@ -67,14 +86,206 @@
 
             <input type="text"
                    class="message-input"
+                   id="messageInput"
                    placeholder="Написать сообщение...">
 
-            <button type="button" class="send-btn">
+            <button type="button"
+            class="send-btn"
+            id="sendButton">
                 ➤
             </button>
 
         </div>
 
     </footer>
+
+{% endblock %}
+{% block extra_js %}
+
+<script>
+    // Находим элементы страницы
+    const chatMessages = document.getElementById('chatMessages');
+    const messageInput = document.getElementById('messageInput');
+    const sendButton = document.getElementById('sendButton');
+    // Получаем ID открытого диалога
+const savedChatId = chatMessages.dataset.chatId;
+
+let chatId = savedChatId
+    ? Number(savedChatId)
+    : null;
+    // Функция отправки сообщения
+    function sendMessage() {
+        console.log('Функция sendMessage запущена');
+
+        // Получаем текст из поля ввода
+        const message = messageInput.value.trim();
+
+         // Проверяем, что сообщение не пустое
+        if (message === '') {
+            return;
+        }
+
+
+        fetch('/send_message', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                message: message,
+                chat_id: chatId
+            })
+        })
+        .then(function(response) {
+            if (!response.ok) {
+                throw new Error('Ошибка сервера');
+            }
+
+            return response.json();
+        })
+        
+
+        .then(function(data) {
+            console.log(data);
+
+            // Если это новый диалог, получаем его ID
+            if (chatId === null) {
+                chatId = data.chat_id;
+
+                // Обновляем ID в HTML
+                chatMessages.dataset.chatId = chatId;
+
+                // Создаём ссылку в истории чатов
+                const historyList = document.querySelector('.chat-history-list');
+
+                const chatLink = document.createElement('a');
+                chatLink.href = `/chat/${chatId}`;
+                chatLink.classList.add('history-item');
+                chatLink.dataset.chatId = chatId;
+                chatLink.textContent = data.chat_title || 'Новый диалог';
+
+                historyList.prepend(chatLink);
+            }
+
+        // Удаляем индикатор печати
+        typingIndicator.remove();
+
+            // Gemini успешно ответил
+            document.getElementById('statusText').textContent = 'Онлайн';
+            document.getElementById('statusDot').style.backgroundColor = '#22c55e';
+
+            // Добавляем ответ Алана
+            const alanMessage = document.createElement('div');
+            alanMessage.classList.add('alan-message');
+            alanMessage.textContent = data.message;
+
+            chatMessages.appendChild(alanMessage);
+
+            // Обновляем настроение
+            const moodValue = document.getElementById('moodValue');
+            const moodReason = document.getElementById('moodReason');
+
+            if (moodValue) {
+                moodValue.textContent = data.mood;
+            }
+
+            if (moodReason) {
+                moodReason.textContent = data.reason;
+            }
+
+            // Обновляем энергию
+            const energyValue = document.getElementById('energyValue');
+            const energyBar = document.getElementById('energyBar');
+
+            if (energyValue) {
+                energyValue.textContent = data.energy + '%';
+            }
+
+            if (energyBar) {
+                energyBar.style.width = data.energy + '%';
+                energyBar.dataset.energy = data.energy;
+            }
+
+            // Обновляем название диалога
+            if (data.chat_title) {
+                const chatLink = document.querySelector(
+                    `.history-item[data-chat-id="${chatId}"]`
+                );
+
+                if (chatLink) {
+                    chatLink.textContent = data.chat_title;
+                }
+            }
+        })
+        
+        .catch(function(error) {
+            // Удаляем индикатор печати
+            typingIndicator.remove();
+            // Gemini временно недоступен
+            document.getElementById('statusText').textContent = 'Временно недоступен';
+            document.getElementById('statusDot').style.backgroundColor = '#ff0000';
+            console.log(error);
+
+                const errorMessage = document.createElement('div');
+                errorMessage.classList.add('alan-message');
+                errorMessage.textContent = 'Не удалось связаться с сервером. Попробуй позже.';
+
+                chatMessages.appendChild(errorMessage);
+
+        });
+
+
+        // Удаляем приветствие
+        const welcomeMessage = chatMessages.querySelector('.welcome-message');
+
+        if (welcomeMessage) {
+            welcomeMessage.remove();
+        }
+
+        // Создаём новый элемент
+        const messageElement = document.createElement('div');
+
+        // Добавляем ему CSS-класс
+        messageElement.classList.add('user-message');
+
+        // Записываем текст сообщения
+        messageElement.textContent = message;
+
+        // Добавляем сообщение в чат
+        chatMessages.appendChild(messageElement);
+
+        // Очищаем поле ввода
+        messageInput.value = '';
+
+        // Создаём индикатор печати
+        const typingIndicator = document.createElement('div');
+        typingIndicator.classList.add('alan-typing');
+
+        typingIndicator.innerHTML = `
+            <span></span>
+            <span></span>
+            <span></span>
+        `;
+
+        chatMessages.appendChild(typingIndicator);
+    }
+
+
+
+    
+
+    // Отправка при нажатии на кнопку
+    sendButton.addEventListener('click', sendMessage);
+
+    // Отправка при нажатии Enter
+    messageInput.addEventListener('keydown', function(event) {
+
+        if (event.key === 'Enter') {
+            sendMessage();
+        }
+
+    });
+
+</script>
 
 {% endblock %}

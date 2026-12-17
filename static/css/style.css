@@ -18,25 +18,12 @@ body {
 
 .sidebar {
     width: 280px;
-    min-height: 100vh;
-    background-color: #111827;
-    padding: 25px;
-}
-
-.chat-area {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
-
-/* Sidebar */
-
-.sidebar {
-    width: 280px;
-    min-height: 100vh;
+    height: 100vh;
+    min-height: 0;
     background-color: #111827;
     border-right: 1px solid #263449;
     color: #E2E8F0;
+    overflow: hidden;
 }
 
 .sidebar-logo {
@@ -289,13 +276,20 @@ body {
     flex: 1;
     min-height: 0;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
     padding: 24px;
     border-left: 1px solid #263449;
     border-right: 1px solid #263449;
     overflow-y: auto;
 }
+
+.welcome-message {
+    align-self: center;
+    margin: auto;
+}
+
 
 .welcome-message {
     max-width: 420px;
@@ -893,4 +887,315 @@ body {
 .about-page {
     flex: 1;
     overflow: visible;
+}
+
+
+
+/* ===== ENVIRONMENT PAGE ===== */
+
+.chat-area:has(.environment-page) {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+}
+
+.environment-page {
+    flex: 1;
+    min-width: 0;
+    padding: 45px;
+    background:
+        radial-gradient(
+            circle at 85% 5%,
+            rgba(59, 130, 246, 0.08),
+            transparent 35%
+        );
+}
+
+/* Заголовок */
+
+.environment-header {
+    max-width: 650px;
+    margin-bottom: 55px;
+}
+
+.environment-label {
+    color: #60A5FA;
+    font-size: 11px;
+    letter-spacing: 3px;
+    font-weight: 600;
+}
+
+.environment-header h1 {
+    margin: 15px 0;
+    font-size: clamp(32px, 4vw, 46px);
+    font-weight: 700;
+    color: #E2E8F0;
+}
+
+.environment-header h1 span {
+    color: #3B82F6;
+}
+
+.environment-header p {
+    max-width: 520px;
+    color: #94A3B8;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* Разделы */
+
+.people-section {
+    margin-bottom: 60px;
+}
+
+.people-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 24px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #334155;
+}
+
+.people-section-heading span {
+    color: #60A5FA;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.people-section-heading h2 {
+    margin: 0;
+    color: #E2E8F0;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+/* Сетка карточек */
+
+.people-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.people-grid-single {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Карточка персонажа */
+
+.person-card {
+    min-width: 0;
+    overflow: hidden;
+    background: #111827;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    transition: transform 0.25s ease,
+                border-color 0.25s ease;
+}
+
+.person-card:hover {
+    transform: translateY(-5px);
+    border-color: #64748B;
+}
+
+.person-photo {
+    width: 100%;
+    height: 330px;
+    overflow: hidden;
+    background: #1E293B;
+}
+
+.person-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+    transition: transform 0.4s ease;
+}
+
+.person-card:hover .person-photo img {
+    transform: scale(1.04);
+}
+
+.person-info {
+    padding: 20px;
+}
+
+.person-info h3 {
+    margin: 0 0 6px;
+    color: #F1F5F9;
+    font-size: 21px;
+    font-weight: 600;
+}
+
+.person-role {
+    display: inline-block;
+    margin-bottom: 14px;
+    color: #60A5FA;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+}
+
+.person-info p {
+    margin: 0;
+    color: #94A3B8;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* Адаптация */
+
+@media (max-width: 1100px) {
+    .people-grid,
+    .people-grid-single {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .environment-page {
+        padding: 25px 18px;
+    }
+
+    .people-grid,
+    .people-grid-single {
+        grid-template-columns: 1fr;
+    }
+
+    .person-photo {
+        height: 380px;
+    }
+
+    .environment-header {
+        margin-bottom: 40px;
+    }
+}
+
+
+/* Сообщение пользователя */
+
+.user-message {
+    align-self: flex-end;
+    max-width: 70%;
+    width: fit-content;
+    padding: 12px 16px;
+    margin: 10px 0;
+    background-color: #2563EB;
+    color: #FFFFFF;
+    border-radius: 14px 14px 3px 14px;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+
+
+
+/*Сообщения Алана*/
+.alan-message {
+    align-self: flex-start;
+    max-width: 70%;
+    width: fit-content;
+    padding: 12px 16px;
+    margin: 10px 0;
+    background-color: #1E293B;
+    color: #E2E8F0;
+    border-radius: 14px 14px 14px 3px;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* Индикатор печати Алана */
+.chat-messages {
+    position: relative;
+}
+.alan-typing {
+    position: sticky;
+    bottom: 10px;
+    align-self: flex-start;
+    z-index: 5;
+
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    width: fit-content;
+    padding: 12px 16px;
+    margin: 10px 0 0 20px;
+
+    background: #1e293b;
+    border-radius: 16px;
+}
+
+.alan-typing span {
+    width: 7px;
+    height: 7px;
+    background: #94a3b8;
+    border-radius: 50%;
+    animation: typing 1.2s infinite ease-in-out;
+}
+
+.alan-typing span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.alan-typing span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes typing {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.4;
+    }
+
+    30% {
+        transform: translateY(-6px);
+        opacity: 1;
+    }
+}
+
+/* Внутренняя структура боковой панели */
+
+.sidebar .offcanvas-body {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+
+/* История чатов */
+
+.chat-history {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+/* Список диалогов */
+
+.chat-history-list {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    padding: 5px 0 5px 12px;
+
+    height: 135px;
+    max-height: 135px;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #475569 transparent;
+}
+
+/* Карточка состояния остается внизу */
+
+.mood-card {
+    flex-shrink: 0;
 }

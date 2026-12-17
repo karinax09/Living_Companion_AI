@@ -59,15 +59,12 @@
         <span class="note-date">Сегодня</span>
          </div>
 
-    <p>
-        Вчера поздно вернулся домой после работы.
-        Сегодня чуть не проспал первую пару.
-    </p>
-
+            <p>{{ note }}</p>
 </div>
 
         <!-- Navigation -->
-        <a href="#" class="btn new-chat-btn my-3">
+        <a href="{{ url_for('new_chat', previous_chat_id=chat_id) }}"
+        class="btn new-chat-btn my-3">
             + Новый диалог
         </a>
 
@@ -83,7 +80,7 @@
 
 
             <li>
-                <a href="#" class="nav-link">
+                <a href="{{ url_for('environment') }}" class="nav-link">
                     👥 Окружение
                 </a>
             </li>
@@ -97,45 +94,47 @@
             </button>
 
             <div class="chat-history-list">
-                <a href="#" class="history-item">
-                    Разговор о Python
-                </a>
 
-                <a href="#" class="history-item">
-                    Вечерний разговор
-                </a>
+                {% for chat in chats %}
+                    <a href="{{ url_for('open_chat', chat_id=chat[0]) }}"
+                        class="history-item"
+                        data-chat-id="{{ chat[0] }}">
+                        {{ chat[1] }}
+                    </a>
+                {% endfor %}
 
-                <a href="#" class="history-item">
-                    Планы на выходные
-                </a>
-        </div>
-
-        <hr>
-
-        <!-- Mood -->
-        <div class="mood-card">
-            <h6 class="mood-title">Состояние Алана</h6>
-
-            <div class="mood-item">
-                <span>Настроение</span>
-                <span class="mood-value">Хорошее</span>
-            </div>
-
-            <div class="progress mb-3">
-                <div class="progress-bar mood-bar"
-                     style="width: 75%"></div>
-            </div>
-
-            <div class="mood-item">
-                <span>Энергия</span>
-                <span class="energy-value">Средняя</span>
-            </div>
-
-            <div class="progress">
-                <div class="progress-bar energy-bar"
-                     style="width: 55%"></div>
             </div>
         </div>
+
+    <hr>
+
+       <!-- Mood -->
+<div class="mood-card">
+    <h6 class="mood-title">Состояние Алана</h6>
+
+    <div class="mood-item">
+        <span>Настроение</span>
+        <span class="mood-value" id="moodValue">
+            {{ state[1] }}
+        </span>
+    </div>
+
+    <p id="moodReason">{{ state[3] }}</p>
+
+    <div class="mood-item">
+        <span>Энергия</span>
+        <span class="energy-value" id="energyValue">
+            {{ state[2] }}%
+        </span>
+    </div>
+
+    <div class="progress">
+        <div class="progress-bar energy-bar"
+             id="energyBar"
+             style="width: {{ state[2] }}%">
+        </div>
+    </div>
+</div>
 
     </div>
 </aside>
@@ -154,6 +153,22 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
     {% block extra_js %}{% endblock %}
+    <script>
+        const historyToggle =
+        document.querySelector('.history-toggle');
+        const historyList =
+        document.querySelector('.chat-history-list');
+
+        historyToggle.addEventListener('click', function() {
+
+            if (historyList.style.display === 'flex') {
+                historyList.style.display = 'none';
+            } else {
+                historyList.style.display = 'flex';
+            }
+
+        });
+    </script>
 
 </body>
 </html>
