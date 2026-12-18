@@ -54,6 +54,15 @@
                 <div class="alan-message">
                     {{ message[3] }}
                 </div>
+
+                {% for source in sources_by_message.get(message[0], []) %}
+                    <a href="{{ source[1] }}"
+                    class="message-source"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                        ↗ {{ source[0] }}
+                    </a>
+                {% endfor %}
             {% endif %}
 
         {% endfor %}
@@ -180,6 +189,25 @@ let chatId = savedChatId
             alanMessage.textContent = data.message;
 
             chatMessages.appendChild(alanMessage);
+
+            // Добавляем источники новостей
+            if (data.sources && data.sources.length > 0) {
+
+                data.sources.forEach(function(source) {
+
+                    const sourceLink = document.createElement('a');
+
+                    sourceLink.href = source.url;
+                    sourceLink.classList.add('message-source');
+                    sourceLink.target = '_blank';
+                    sourceLink.rel = 'noopener noreferrer';
+                    sourceLink.textContent = '↗ ' + source.title;
+
+                    chatMessages.appendChild(sourceLink);
+
+                });
+
+            }
 
             // Обновляем настроение
             const moodValue = document.getElementById('moodValue');

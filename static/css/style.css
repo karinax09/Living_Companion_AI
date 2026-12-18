@@ -26,6 +26,19 @@ body {
     overflow: hidden;
 }
 
+@media (max-width: 991.98px) {
+    .sidebar {
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .sidebar .offcanvas-body {
+        min-height: 0;
+        overflow-y: auto;
+    }
+}
 .sidebar-logo {
     color: #E2E8F0;
 }
@@ -1198,4 +1211,18 @@ body {
 
 .mood-card {
     flex-shrink: 0;
+}
+
+.message-source {
+    display: block;
+    width: fit-content;
+    margin: 5px 0 12px 10px;
+    color: #94a3b8;
+    font-size: 12px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.message-source:hover {
+    color: #14B8A6;
 }

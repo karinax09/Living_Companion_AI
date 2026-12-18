@@ -1,6 +1,7 @@
 from flask import Flask,render_template,url_for, request, jsonify,redirect
 from dotenv import load_dotenv
 from google import genai
+from datetime import datetime
 from news import get_news
 from database import create_chat, get_chats, add_message, get_messages,add_memory, get_memories, count_user_messages,update_chat_title,get_character_state, update_character_state,get_character_note, update_character_note,add_message_source, get_message_sources
 import os
@@ -10,6 +11,21 @@ load_dotenv() #чтобы Python прочитал файл .env
 
 api_key = os.getenv("GEMINI_API_KEY")
 client=genai.Client(api_key=api_key)
+import time
+
+
+def generate_with_retry(**kwargs):
+    for attempt in range(3):
+        try:
+            return client.models.generate_content(**kwargs)
+
+        except Exception as error:
+            if attempt == 2:
+                raise
+
+            print(f"Ошибка Gemini, попытка {attempt + 1}: {error}")
+
+            time.sleep(2 ** (attempt + 1))
 #чтобы Python самостоятельно открывал alan_instruction.txt и забирал оттуда весь текст,
 with open("alan_instruction.txt", "r", encoding="utf-8") as file:
     alan_instruction = file.read()
@@ -116,6 +132,7 @@ def generate_character_note(messages):
         )
 
         note = response.text.strip()
+        print("Новая заметка:", note)
 
         if note:
             update_character_note(note)
@@ -287,7 +304,8 @@ def new_chat():
         "index.html",
         chats=chats,
         messages=[],
-        chat_id=None
+        chat_id=None,
+        sources_by_message={}
     )
 
 @app.route("/environment")
@@ -301,6 +319,7 @@ def send_message():
 
     message = data.get("message", "")
     chat_id = data.get("chat_id")
+    current_date = datetime.now().strftime("%d.%m.%Y")
 
     # Если диалог ещё не создан, создаём его
     if not chat_id:
@@ -369,6 +388,11 @@ def send_message():
     # Создаём настройки Gemini
     config = genai.types.GenerateContentConfig(
         system_instruction=f"""
+        Актуальная дата: {current_date}.
+
+    Ориентируйся на эту дату, когда отвечаешь на вопросы
+    о сегодняшнем дне, месяце и годе.
+    Не используй даты из своих старых знаний вместо неё.
         {alan_instruction}
 
         Постоянные воспоминания:
@@ -405,7 +429,7 @@ def send_message():
 
     # Отправляем историю и настройки Gemini
     try:
-        response = client.models.generate_content(
+        response = generate_with_retry( 
             model="gemini-3.5-flash-lite",
             contents=history,
             config=config
@@ -421,42 +445,74 @@ def send_message():
         }), 503
 
    # Получаем JSON от Gemini
+    # Получаем JSON от Gemini
     try:
-        result = json.loads(response.text)
+        result_text = response.text.strip()
 
-        alan_answer = result["answer"]
-        selected_ids = result["source_ids"]
+        # Убираем Markdown-обёртку, если Gemini её добавил
+        if result_text.startswith("```"):
+            result_text = result_text.replace("```json", "", 1)
+            result_text = result_text.replace("```", "").strip()
 
-    except (json.JSONDecodeError, KeyError, TypeError):
-        print("Ошибка обработки ответа Gemini")
+        try:
+            result = json.loads(result_text)
 
-        return jsonify({
-            "status": "error",
-            "message": "Не удалось обработать ответ Алана. Попробуй ещё раз."
-        }), 500
+            alan_answer = result["answer"]
+            selected_ids = result.get("source_ids", [])
 
-selected_sources = []
+        except json.JSONDecodeError:
+            # Если Gemini вернул обычный текст
+            alan_answer = result_text
+            selected_ids = []
 
-for article in news_context:
-    if article["id"] in selected_ids:
-        for original_article in articles:
-            if original_article["title"] == article["title"]:
-                selected_sources.append(original_article)
-                break
+    except (json.JSONDecodeError, KeyError, TypeError) as e:
+        print("Ошибка обработки ответа Gemini:", e)
+        print("Ответ Gemini:", response.text)
+        raise
 
-    messages=get_messages(chat_id)
-    analyze_character_state(messages)
-    # Получаем обновлённое состояние Алана
-    state = get_character_state()
+
+    selected_sources = []
+
+    for article in news_context:
+        if article["id"] in selected_ids:
+            for original_article in articles:
+                if original_article["title"] == article["title"]:
+                    selected_sources.append(original_article)
+                    break
+
+    # Сохраняем ответ Алана
+    alan_message_id = add_message(chat_id, "assistant", alan_answer)
+
+    # Сохраняем источники ответа
+    for source in selected_sources:
+        add_message_source(
+            alan_message_id,
+            source["title"],
+            source["url"],
+            source["source_name"]
+    )
+
 
     # 7. Считаем сообщения пользователя
-    count = count_user_messages(chat_id)
+    count = count_user_messages()
+
+    messages = get_messages(chat_id)
+
+    # Анализируем состояние после каждого 4-го сообщения пользователя
+    if count_user_messages() % 4 == 0:
+        analyze_character_state(messages)
+
+    # Получаем текущее состояние Алана
+    state = get_character_state()
+
+
 
     chat_title = None
 
 
     # 8. Каждые 8 сообщений извлекаем воспоминания
     if count % 8 == 0:
+        print("Запускаем обновление заметки!")
         messages = get_messages(chat_id)
 
         extract_memories(messages)
@@ -471,7 +527,15 @@ for article in news_context:
         "chat_id": chat_id,
         "mood": state[1],
         "energy": state[2],
-        "reason": state[3]
+        "reason": state[3],
+        "sources": [
+    {
+        "title": source["title"],
+        "url": source["url"],
+        "source_name": source["source_name"]
+    }
+    for source in selected_sources
+]
 })
 
 

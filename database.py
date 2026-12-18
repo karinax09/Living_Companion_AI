@@ -188,14 +188,14 @@ def get_memories():
 
 
 #считать сообщения пользователя в конкретном диалоге
-def count_user_messages(chat_id):
+def count_user_messages():
     con = sqlite3.connect('alan.db')
     cur = con.cursor()
 
     cur.execute("""
         SELECT COUNT(*) FROM messages
-        WHERE chat_id = ? AND role = 'user'
-    """, (chat_id,))
+        WHERE role = 'user'
+    """)
 
     count = cur.fetchone()[0]
 
