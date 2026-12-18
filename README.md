@@ -108,14 +108,12 @@ Living_Companion_AI/
 - Установленный Git (если используется клонирование репозитория).
 - API-ключ Google Gemini.
 
-### 4.1. Клонирование репозитория
+### Клонирование репозитория
 
 ```bash
-git clone <ССЫЛКА_НА_GITHUB_РЕПОЗИТОРИЙ>
-```
+git clone https://github.com/karinax09/Living_Companion_AI.git
 
 Переход в директорию проекта:
-
 ```bash
 cd Living_Companion_AI
 ```
@@ -123,7 +121,6 @@ cd Living_Companion_AI
 ### 4.2. Создание виртуального окружения
 
 Windows:
-
 ```bash
 python -m venv venv
 ```
