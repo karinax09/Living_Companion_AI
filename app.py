@@ -3,7 +3,7 @@ from dotenv import load_dotenv
 from google import genai
 from datetime import datetime
 from news import get_news
-from database import create_chat, get_chats, add_message, get_messages,add_memory, get_memories, count_user_messages,update_chat_title,get_character_state, update_character_state,get_character_note, update_character_note,add_message_source, get_message_sources
+from database import create_chat, get_chats, add_message, get_messages,add_memory, get_memories, count_user_messages,update_chat_title,get_character_state, update_character_state,get_character_note, update_character_note,add_message_source, get_message_sources,get_adaptation_settings,update_adaptation_setting,get_adaptation_history,reset_adaptation_settings
 import os
 import json
 
@@ -60,7 +60,7 @@ def extract_memories(messages):
             "content": "Факт",
             "category": "user"
         }}
-    ]
+    ]needs_news
 
     Если важных фактов нет, верни пустой список [].
 
@@ -208,6 +208,211 @@ def needs_news(message):
 
     return any(word in message for word in keywords)
 
+def might_be_feedback(message):
+    keywords = [
+        "чаще",
+        "реже",
+        "больше",
+        "меньше",
+        "побольше",
+        "поменьше",
+        "будь",
+        "отвечай",
+        "шути",
+        "шутить",
+        "инициатив",
+        "подроб",
+        "короче",
+        "внимательнее",
+        "интересуйся",
+        "задавай",
+        "спрашивай",
+        "проявляй",
+        "хочу, чтобы ты",
+        "мне хотелось бы",
+        "юмор",
+        "юмористически",
+        "смешнее",
+        "веселее",
+        "серьёзнее",
+        "дружелюбнее",
+        "эмоциональнее",
+        "поддерживай",
+        "поддержки",
+        "вопросы",
+        "темы для разговора",
+        "сам предлагай",
+        "сама предлагай",
+        "общайся",
+        "общалась",
+        "общался"
+    ]
+
+    message = message.lower()
+
+    return any(word in message for word in keywords)
+
+
+def analyze_adaptation(message):
+    prompt = f"""
+    Проанализируй сообщение пользователя.
+
+    Определи, просит ли пользователь изменить
+    стиль общения или поведение Алана.
+
+    Доступные параметры:
+
+    initiative — инициативность:
+    чаще или реже самому начинать темы и задавать вопросы.
+
+    empathy — эмпатия:
+    больше или меньше эмоциональной поддержки.
+
+    humor — юмор:
+    чаще или реже шутить.
+
+    detail — подробность:
+    отвечать подробнее или короче.
+
+    personal_interaction — личное общение:
+    больше или меньше интересоваться жизнью пользователя.
+
+    Важно:
+    - Изменяй параметры только при явной просьбе
+      или однозначном пожелании изменить поведение.
+    - Обычные эмоции и рассказы пользователя
+      не являются просьбой изменить параметры.
+    - Не делай выводов по одному случайному сообщению.
+    - Если просьбы изменить поведение нет,
+      верни action: false.
+
+    Верни строго JSON:
+
+    {{
+        "action": true,
+        "parameter": "initiative",
+        "change": 10,
+        "reason": "Пользователь попросил чаще проявлять инициативу"
+    }}
+
+    change — изменение от -20 до 20.
+    Положительное число увеличивает параметр,
+    отрицательное уменьшает.
+
+    Если изменения не нужны:
+
+    {{
+        "action": false
+    }}
+
+    Сообщение пользователя:
+    {message}
+    """
+
+    try:
+        response = generate_with_retry(
+            model="gemini-3.5-flash-lite",
+            contents=prompt
+        )
+
+        result_text = response.text.strip()
+
+        if result_text.startswith("```"):
+            result_text = result_text.replace("```json", "", 1)
+            result_text = result_text.replace("```", "").strip()
+
+        result = json.loads(result_text)
+
+        if result.get("action") is not True:
+            return None
+
+        parameter = result.get("parameter")
+        change = result.get("change")
+        reason = result.get("reason", "")
+
+        allowed_parameters = [
+            "initiative",
+            "empathy",
+            "humor",
+            "detail",
+            "personal_interaction"
+        ]
+
+        if parameter not in allowed_parameters:
+            return None
+
+        if not isinstance(change, int) or isinstance(change, bool):
+            return None
+
+        if not -20 <= change <= 20 or change == 0:
+            return None
+
+        if not isinstance(reason, str) or not reason.strip():
+            return None
+
+        return {
+            "parameter": parameter,
+            "change": change,
+            "reason": reason
+        }
+
+    except Exception as error:
+        print("Ошибка анализа адаптации:", error)
+        return None
+
+
+def apply_adaptation(message):
+    print("Проверяем адаптацию:", message)
+
+    # Сначала проверяем сообщение без Gemini
+    if not might_be_feedback(message):
+        print("Фильтр Python: обычное сообщение")
+        return
+
+    print("Фильтр Python: возможная обратная связь")
+
+    # Только при возможной обратной связи обращаемся к Gemini
+    adaptation = analyze_adaptation(message)
+    print("Результат Gemini:", adaptation)
+
+    if adaptation is None:
+        return
+
+    parameter = adaptation["parameter"]
+    change = adaptation["change"]
+    reason = adaptation["reason"]
+
+    settings = get_adaptation_settings()
+
+    if settings is None:
+        return
+
+    parameter_indexes = {
+        "initiative": 0,
+        "empathy": 1,
+        "humor": 2,
+        "detail": 3,
+        "personal_interaction": 4
+    }
+
+    old_value = settings[parameter_indexes[parameter]]
+    new_value = max(0, min(100, old_value + change))
+
+    if new_value == old_value:
+        return
+
+    updated = update_adaptation_setting(
+        parameter,
+        new_value,
+        message,
+        reason
+    )
+
+    if updated:
+        print(
+            f"Адаптация: {parameter}: "
+            f"{old_value} -> {new_value}. Причина: {reason}"
+        )
 
 app = Flask(__name__)
 
@@ -258,6 +463,24 @@ def home():
 @app.route("/about")
 def about():
     return render_template("about.html")
+
+
+@app.route("/setting")
+def setting():
+    settings = get_adaptation_settings()
+    history = get_adaptation_history()
+
+    return render_template(
+        "setting.html",
+        settings=settings,
+        history=history
+    )
+
+@app.route("/reset_adaptation", methods=["POST"])
+def reset_adaptation():
+    reset_adaptation_settings()
+    return redirect(url_for("setting"))
+
 
 
 @app.route("/chat/<int:chat_id>")
@@ -329,6 +552,9 @@ def send_message():
     add_message(chat_id, "user", message)
 
 
+    # Проверяем обратную связь пользователя
+    apply_adaptation(message)
+
     # 2. Получаем историю текущего диалога
     messages = get_messages(chat_id)
 
@@ -385,9 +611,47 @@ def send_message():
 
     memory_text = "\n".join(memory_context)
 
+    # Получаем настройки адаптации Алана
+    adaptation_settings = get_adaptation_settings()
+
+    if adaptation_settings is None:
+        adaptation_settings = (50, 50, 50, 50, 50)
+
+    initiative, empathy, humor, detail, personal_interaction = adaptation_settings
+    
     # Создаём настройки Gemini
     config = genai.types.GenerateContentConfig(
         system_instruction=f"""
+
+            ТЕКУЩИЕ НАСТРОЙКИ ТВОЕГО ПОВЕДЕНИЯ:
+
+    Инициативность: {initiative}/100.
+    Эмпатия: {empathy}/100.
+    Юмор: {humor}/100.
+    Подробность ответов: {detail}/100.
+    Личное общение: {personal_interaction}/100.
+
+    Учитывай эти значения в каждом ответе.
+
+    Правила интерпретации:
+    - 0–30: проявляй эту особенность редко или сдержанно.
+    - 31–69: используй её умеренно и естественно.
+    - 70–100: проявляй эту особенность заметно чаще или активнее.
+
+    Как применять настройки:
+    - Инициативность: самостоятельно предлагай темы,
+      иногда задавай вопросы и начинай новые разговоры.
+    - Эмпатия: учитывай эмоции пользователя и подбирай
+      подходящий уровень эмоциональной поддержки.
+    - Юмор: добавляй уместные шутки и лёгкие замечания.
+    - Подробность: регулируй длину и детализацию ответов.
+    - Личное общение: проявляй интерес к повседневной
+      жизни, занятиям и интересам пользователя.
+
+    Не превращай настройки в механическое правило.
+    Сохраняй естественность общения и учитывай контекст.
+    Не задавай слишком много вопросов подряд.
+    Уважай личные границы пользователя.
         Актуальная дата: {current_date}.
 
     Ориентируйся на эту дату, когда отвечаешь на вопросы

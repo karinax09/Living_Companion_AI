@@ -4,39 +4,44 @@
 {% block title %}Чат с Аланом{% endblock %}
 
 {% block content %}
-    <!-- Chat header -->
-    <header class="chat-header">
 
-        <button class="btn menu-toggle d-lg-none"
-                type="button"
-                data-bs-toggle="offcanvas"
-                data-bs-target="#sidebarMenu"
-                aria-controls="sidebarMenu">
-            ☰
-        </button>
+<!-- Chat header -->
+<header class="chat-header">
 
-        <img src="{{ url_for('static', filename='images/alan_avatar.jpeg') }}"
-             alt="Алан"
-             class="chat-avatar">
+    <!-- Кнопка открытия сайдбара -->
+    <button class="btn menu-toggle d-lg-none"
+            type="button"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#sidebarMenu"
+            aria-controls="sidebarMenu">
+        ☰
+    </button>
 
-        <div class="character-info">
-            <h5>Алан</h5>
+    <!-- Аватарка Алана -->
+    <img src="{{ url_for('static', filename='images/alan_avatar.jpeg') }}"
+         alt="Алан"
+         class="chat-avatar">
+
+    <!-- Имя и статус -->
+    <div class="character-info">
+        <h5>Алан</h5>
 
         <span class="online-status">
             <span class="online-dot" id="statusDot"></span>
             <span id="statusText">Онлайн</span>
         </span>
+    </div>
 
-        </div>
+    <!-- Дополнительные действия -->
+    <button class="chat-more-btn"
+            type="button"
+            aria-label="Дополнительные действия">
+        •••
+    </button>
 
-        <button class="chat-more-btn"
-                type="button"
-                aria-label="Дополнительные действия">
-            •••
-        </button>
+</header>
 
-    </header>
-
+<!-- Messages -->
     <!-- Messages -->
    <section class="chat-messages" id="chatMessages"
          data-chat-id="{{ chat_id if chat_id is not none else '' }}">

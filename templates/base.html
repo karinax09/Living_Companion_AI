@@ -29,8 +29,13 @@
 
     <div class="offcanvas-header d-lg-none">
         <h5 class="offcanvas-title">AI Companion</h5>
-        <button type="button" class="btn-close btn-close-white"
-                data-bs-dismiss="offcanvas"></button>
+
+        <button type="button"
+        class="btn-close btn-close-white"
+        data-bs-dismiss="offcanvas"
+        data-bs-target="#sidebarMenu"
+        aria-label="Закрыть меню">
+        </button>
     </div>
 
     <div class="offcanvas-body d-flex flex-column p-3">
@@ -84,6 +89,15 @@
                     👥 Окружение
                 </a>
             </li>
+
+                        <li>
+                <a href="{{ url_for('setting') }}" class="nav-link">
+                    ⚙️ Настройки
+                </a>
+            </li>
+
+            
+
         </ul>
          <!-- Chat history -->
         <div class="chat-history">
@@ -139,13 +153,24 @@
     </div>
 </aside>
 
-        <!-- MAIN CONTENT -->
-        <main class="chat-area">
+        <!-- Кнопка открытия бокового меню на телефоне -->
+        <button class="mobile-menu-toggle d-lg-none"
+                type="button"
+                data-bs-toggle="offcanvas"
+                data-bs-target="#sidebarMenu"
+                aria-controls="sidebarMenu">
+            ☰
+        </button>
 
-            {% block content %}
-            {% endblock %}
+      <!-- MAIN CONTENT -->
+    <main class="chat-area">
 
-        </main>
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+</div>
 
     </div>
 

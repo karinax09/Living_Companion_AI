@@ -231,6 +231,39 @@ cur.execute("""
     VALUES (1, 'Сегодня Алан занят учёбой и делами в университете.')
 """)
 
+# Настройки адаптации Алана
+cur.execute("""
+    CREATE TABLE IF NOT EXISTS adaptation_settings (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        initiative INTEGER DEFAULT 50,
+        empathy INTEGER DEFAULT 50,
+        humor INTEGER DEFAULT 50,
+        detail INTEGER DEFAULT 50,
+        personal_interaction INTEGER DEFAULT 50
+    )
+""")
+
+# Начальные значения параметров
+cur.execute("""
+    INSERT OR IGNORE INTO adaptation_settings
+    (id, initiative, empathy, humor, detail, personal_interaction)
+    VALUES (1, 50, 50, 50, 50, 50)
+""")
+
+# История адаптации
+cur.execute("""
+    CREATE TABLE IF NOT EXISTS adaptation_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_message TEXT,
+        parameter TEXT,
+        old_value INTEGER,
+        new_value INTEGER,
+        reason TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+""")
+
+con.commit()
 
 # Обновление состояния Алана
 def update_character_note(note):
@@ -307,6 +340,153 @@ def get_message_sources(message_id):
     con.close()
 
     return sources
+
+# Получение параметров адаптации
+def get_adaptation_settings():
+    con = sqlite3.connect('alan.db')
+    cur = con.cursor()
+
+    cur.execute("""
+        SELECT initiative, empathy, humor, detail, personal_interaction
+        FROM adaptation_settings
+        WHERE id = 1
+    """)
+
+    settings = cur.fetchone()
+
+    con.close()
+
+    return settings
+
+# Изменение одного параметра адаптации
+def update_adaptation_setting(parameter, new_value, user_message, reason):
+    con = sqlite3.connect('alan.db')
+    cur = con.cursor()
+
+    allowed_parameters = [
+        'initiative',
+        'empathy',
+        'humor',
+        'detail',
+        'personal_interaction'
+    ]
+
+    if parameter not in allowed_parameters:
+        con.close()
+        return False
+
+    new_value = max(0, min(100, int(new_value)))
+
+    cur.execute(
+        f"SELECT {parameter} FROM adaptation_settings WHERE id = 1"
+    )
+
+    result = cur.fetchone()
+
+    if result is None:
+        con.close()
+        return False
+
+    old_value = result[0]
+
+    if old_value == new_value:
+        con.close()
+        return False
+
+    cur.execute(
+        f"UPDATE adaptation_settings SET {parameter} = ? WHERE id = 1",
+        (new_value,)
+    )
+
+    cur.execute("""
+        INSERT INTO adaptation_history
+        (user_message, parameter, old_value, new_value, reason)
+        VALUES (?, ?, ?, ?, ?)
+    """, (user_message, parameter, old_value, new_value, reason))
+
+    con.commit()
+    con.close()
+
+    return True
+
+# Получение истории адаптации
+def get_adaptation_history():
+    con = sqlite3.connect('alan.db')
+    cur = con.cursor()
+
+    cur.execute("""
+        SELECT user_message, parameter, old_value,
+               new_value, reason, created_at
+        FROM adaptation_history
+        ORDER BY id DESC
+    """)
+
+    history = cur.fetchall()
+
+    con.close()
+
+    return history
+
+
+# Сброс параметров адаптации
+def reset_adaptation_settings():
+    con = sqlite3.connect('alan.db')
+    cur = con.cursor()
+
+    parameters = [
+        'initiative',
+        'empathy',
+        'humor',
+        'detail',
+        'personal_interaction'
+    ]
+
+    cur.execute("""
+        SELECT initiative, empathy, humor, detail, personal_interaction
+        FROM adaptation_settings
+        WHERE id = 1
+    """)
+
+    old_values = cur.fetchone()
+
+    if old_values is None:
+        con.close()
+        return
+
+    cur.execute("""
+        UPDATE adaptation_settings
+        SET initiative = 50,
+            empathy = 50,
+            humor = 50,
+            detail = 50,
+            personal_interaction = 50
+        WHERE id = 1
+    """)
+
+    for parameter, old_value in zip(parameters, old_values):
+        if old_value != 50:
+            cur.execute("""
+                INSERT INTO adaptation_history
+                (user_message, parameter, old_value, new_value, reason)
+                VALUES (?, ?, ?, ?, ?)
+            """, (
+                'Сброс настроек',
+                parameter,
+                old_value,
+                50,
+                'Возвращение параметра к первоначальному значению'
+            ))
+
+    con.commit()
+    con.close()
+
+if __name__ == "__main__":
+    print("Текущие настройки Алана:")
+    print(get_adaptation_settings())
+
+    print("\nИстория адаптации:")
+    for item in get_adaptation_history():
+        print(item)
 
 con.commit()
 con.close()

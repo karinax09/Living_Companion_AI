@@ -797,6 +797,9 @@ body {
     .secret-number {
         font-size: 65px;
     }
+    .person-photo {
+        height: 280px;
+    }
 }
 
 /* ===== FIX: ABOUT PAGE LAYOUT ===== */
@@ -1122,6 +1125,7 @@ body {
     overflow-wrap: anywhere;
 }
 
+
 /* Индикатор печати Алана */
 .chat-messages {
     position: relative;
@@ -1225,4 +1229,53 @@ body {
 
 .message-source:hover {
     color: #14B8A6;
+}
+
+@media (max-width: 575.98px) {
+    .user-message,
+    .alan-message {
+        max-width: 88%;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .message-input {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 400px) {
+    .chat-header {
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .chat-footer {
+        padding: 8px;
+    }
+
+    .chat-messages {
+        padding: 12px;
+    }
+}
+
+.mobile-menu-toggle {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    .mobile-menu-toggle {
+        display: block;
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        z-index: 1030;
+        width: 42px;
+        height: 42px;
+        border: 1px solid #263449;
+        border-radius: 10px;
+        background: #111827;
+        color: #E2E8F0;
+        font-size: 22px;
+    }
 }
