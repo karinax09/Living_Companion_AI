@@ -110,7 +110,7 @@
             <div class="chat-history-list">
 
                 {% for chat in chats %}
-                    <a href="{{ url_for('open_chat', chat_id=chat[0]) }}"
+                    <a href="{{ url_for('open_chat', chat_id=chat[0],previous_chat_id=chat_id) }}"
                         class="history-item"
                         data-chat-id="{{ chat[0] }}">
                         {{ chat[1] }}
@@ -145,7 +145,7 @@
     <div class="progress">
         <div class="progress-bar energy-bar"
              id="energyBar"
-             style="width: {{ state[2] }}%">
+             data-progress="{{ state[2] }}">
         </div>
     </div>
 </div>
@@ -194,6 +194,15 @@
 
         });
     </script>
+
+<script>
+    const energyBar = document.getElementById('energyBar');
+
+    if (energyBar) {
+        energyBar.style.width = energyBar.dataset.progress + '%';
+    }
+</script>
+
 
 </body>
 </html>

@@ -1279,3 +1279,149 @@ body {
         font-size: 22px;
     }
 }
+
+
+/* ==================================
+   ALAN SETTINGS PAGE
+================================== */
+
+.chat-area:has(.settings-page) {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+}
+
+.settings-page {
+    flex: 1;
+    min-width: 0;
+    max-width: 1200px;
+    padding: 45px;
+    background:
+        radial-gradient(
+            ellipse at 85% 5%,
+            rgba(59, 130, 246, 0.10),
+            transparent 35%
+        );
+}
+
+/* Заголовок */
+
+.settings-header {
+    margin-bottom: 55px;
+    max-width: 700px;
+}
+
+.settings-label {
+    color: #60A5FA;
+    font-size: 11px;
+    letter-spacing: 3px;
+    font-weight: 600;
+}
+
+.settings-header h1 {
+    margin: 15px 0;
+    color: #E2E8F0;
+    font-size: clamp(36px, 5vw, 54px);
+    font-weight: 700;
+    letter-spacing: -2px;
+}
+
+.settings-header p {
+    color: #94A3B8;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* Карточки параметров */
+
+.settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.setting-card {
+    padding: 25px;
+    background: #111827;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    transition: transform 0.25s ease,
+                border-color 0.25s ease;
+}
+
+.setting-card:hover {
+    transform: translateY(-4px);
+    border-color: #64748B;
+}
+
+.setting-card h5 {
+    color: #E2E8F0;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.setting-card p {
+    min-height: 42px;
+    color: #94A3B8;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.setting-value {
+    color: #60A5FA;
+    font-size: 25px;
+    font-weight: 600;
+}
+
+.setting-card .progress {
+    height: 5px;
+    margin-top: 14px;
+    background: #263449;
+    border-radius: 10px;
+}
+
+.setting-card .progress-bar {
+    background: #3B82F6;
+    border-radius: 10px;
+}
+
+/* История */
+
+.settings-history {
+    margin-top: 65px;
+}
+
+.settings-history h2 {
+    color: #E2E8F0;
+    font-size: 27px;
+    margin-bottom: 12px;
+}
+
+.settings-history-description {
+    color: #94A3B8;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.settings-history-card {
+    padding: 22px;
+    background: #111827;
+    border: 1px solid #334155;
+    border-radius: 10px;
+}
+
+/* Мобильная версия */
+
+@media (max-width: 768px) {
+    .settings-page {
+        padding: 30px 18px;
+    }
+
+    .settings-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .settings-header {
+        margin-bottom: 35px;
+    }
+}

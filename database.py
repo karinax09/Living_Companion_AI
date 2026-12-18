@@ -78,6 +78,7 @@ con.commit()
 #сохраняет сообщение в базе данных
 def add_message(chat_id, role, content):
     con = sqlite3.connect('alan.db')
+    con.execute("PRAGMA foreign_keys = ON")
     cur = con.cursor()
 
     cur.execute("""
@@ -96,6 +97,7 @@ def add_message(chat_id, role, content):
 #получает сообщения из выбранного чата
 def get_messages(chat_id):
     con=sqlite3.connect('alan.db')
+    con.execute("PRAGMA foreign_keys = ON")
     cur=con.cursor()
 
     cur.execute("""
@@ -114,6 +116,7 @@ def get_messages(chat_id):
 # функция для создания нвого диалога и полчучения его ID
 def create_chat(title):
     con = sqlite3.connect('alan.db')
+    con.execute("PRAGMA foreign_keys = ON")
     cur = con.cursor()
 
     cur.execute("""
@@ -132,6 +135,7 @@ def create_chat(title):
 # Обновляет название существующего диалога
 def update_chat_title(chat_id, title):
     con = sqlite3.connect('alan.db')
+    con.execute("PRAGMA foreign_keys = ON")
     cur = con.cursor()
 
     cur.execute("""
@@ -143,9 +147,27 @@ def update_chat_title(chat_id, title):
     con.commit()
     con.close()
 
+
+def get_chat_title(chat_id):
+    con = sqlite3.connect('alan.db')
+    con.execute("PRAGMA foreign_keys = ON")
+    cur = con.cursor()
+
+    cur.execute("""
+        SELECT title FROM chats
+        WHERE id = ?
+    """, (chat_id,))
+
+    result = cur.fetchone()
+
+    con.close()
+
+    return result[0] if result else None
+
 # функция для получения списка всех диалогов из базы данных
 def get_chats():
     con = sqlite3.connect('alan.db')
+    con.execute("PRAGMA foreign_keys = ON")
     cur = con.cursor()
 
     cur.execute("""
@@ -161,6 +183,7 @@ def get_chats():
 
 def add_memory(content,category):
     con=sqlite3.connect('alan.db')
+    con.execute("PRAGMA foreign_keys = ON")
     cur=con.cursor()
 
     cur.execute("""
@@ -173,6 +196,7 @@ def add_memory(content,category):
 #Получать все сохранённые воспоминания
 def get_memories():
     con = sqlite3.connect('alan.db')
+    con.execute("PRAGMA foreign_keys = ON")
     cur = con.cursor()
 
     cur.execute("""
@@ -190,6 +214,7 @@ def get_memories():
 #считать сообщения пользователя в конкретном диалоге
 def count_user_messages():
     con = sqlite3.connect('alan.db')
+    con.execute("PRAGMA foreign_keys = ON")
     cur = con.cursor()
 
     cur.execute("""
@@ -206,6 +231,7 @@ def count_user_messages():
 # Получение текущего состояния Алана
 def get_character_state():
     con = sqlite3.connect('alan.db')
+    con.execute("PRAGMA foreign_keys = ON")
     cur = con.cursor()
 
     cur.execute("""
@@ -268,6 +294,7 @@ con.commit()
 # Обновление состояния Алана
 def update_character_note(note):
     con = sqlite3.connect('alan.db')
+    con.execute("PRAGMA foreign_keys = ON")
     cur = con.cursor()
 
     cur.execute("""
@@ -282,6 +309,7 @@ def update_character_note(note):
 #Создаёт новую заметку о жизни Алана
 def get_character_note():
     con = sqlite3.connect('alan.db')
+    con.execute("PRAGMA foreign_keys = ON")
     cur = con.cursor()
 
     cur.execute("""
@@ -299,6 +327,7 @@ def get_character_note():
 # Обновление состояния Алана
 def update_character_state(mood, energy, reason):
     con = sqlite3.connect('alan.db')
+    con.execute("PRAGMA foreign_keys = ON")
     cur = con.cursor()
 
     cur.execute("""
@@ -313,6 +342,7 @@ def update_character_state(mood, energy, reason):
 #Сохранение источника:
 def add_message_source(message_id, title, url, source_name):
     con = sqlite3.connect('alan.db')
+    con.execute("PRAGMA foreign_keys = ON")
     cur = con.cursor()
 
     cur.execute("""
@@ -327,6 +357,7 @@ def add_message_source(message_id, title, url, source_name):
 #Получение источников сообщения:
 def get_message_sources(message_id):
     con = sqlite3.connect('alan.db')
+    con.execute("PRAGMA foreign_keys = ON")
     cur = con.cursor()
 
     cur.execute("""
@@ -344,6 +375,7 @@ def get_message_sources(message_id):
 # Получение параметров адаптации
 def get_adaptation_settings():
     con = sqlite3.connect('alan.db')
+    con.execute("PRAGMA foreign_keys = ON")
     cur = con.cursor()
 
     cur.execute("""
@@ -361,6 +393,7 @@ def get_adaptation_settings():
 # Изменение одного параметра адаптации
 def update_adaptation_setting(parameter, new_value, user_message, reason):
     con = sqlite3.connect('alan.db')
+    con.execute("PRAGMA foreign_keys = ON")
     cur = con.cursor()
 
     allowed_parameters = [
@@ -412,6 +445,7 @@ def update_adaptation_setting(parameter, new_value, user_message, reason):
 # Получение истории адаптации
 def get_adaptation_history():
     con = sqlite3.connect('alan.db')
+    con.execute("PRAGMA foreign_keys = ON")
     cur = con.cursor()
 
     cur.execute("""
@@ -429,8 +463,11 @@ def get_adaptation_history():
 
 
 # Сброс параметров адаптации
+
+# Сброс параметров адаптации
 def reset_adaptation_settings():
     con = sqlite3.connect('alan.db')
+    con.execute("PRAGMA foreign_keys = ON")
     cur = con.cursor()
 
     parameters = [
@@ -441,6 +478,7 @@ def reset_adaptation_settings():
         'personal_interaction'
     ]
 
+    # Получаем текущие значения
     cur.execute("""
         SELECT initiative, empathy, humor, detail, personal_interaction
         FROM adaptation_settings
@@ -453,6 +491,7 @@ def reset_adaptation_settings():
         con.close()
         return
 
+    # Сбрасываем все параметры
     cur.execute("""
         UPDATE adaptation_settings
         SET initiative = 50,
@@ -463,19 +502,20 @@ def reset_adaptation_settings():
         WHERE id = 1
     """)
 
-    for parameter, old_value in zip(parameters, old_values):
-        if old_value != 50:
-            cur.execute("""
-                INSERT INTO adaptation_history
-                (user_message, parameter, old_value, new_value, reason)
-                VALUES (?, ?, ?, ?, ?)
-            """, (
-                'Сброс настроек',
-                parameter,
-                old_value,
-                50,
-                'Возвращение параметра к первоначальному значению'
-            ))
+    # Обновляем последнюю запись каждого параметра
+    for parameter in parameters:
+
+        cur.execute("""
+            UPDATE adaptation_history
+            SET user_message = 'Сброс настроек'
+            WHERE id = (
+                SELECT id
+                FROM adaptation_history
+                WHERE parameter = ?
+                ORDER BY id DESC
+                LIMIT 1
+            )
+        """, (parameter,))
 
     con.commit()
     con.close()

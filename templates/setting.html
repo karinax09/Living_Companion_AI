@@ -5,16 +5,23 @@
 
 {% block content %}
 
-<div class="container-fluid py-4">
+<div class="settings-page">
 
-    <div class="mb-4">
-        <h2>Настройки Алана</h2>
-        <p class="text-secondary">
-            Здесь можно посмотреть, как Алан адаптируется к твоим пожеланиям.
+    <!-- Заголовок -->
+    <div class="settings-header">
+        <span class="settings-label">PERSONALIZATION</span>
+
+        <h1>Настройки <span style="color: #60A5FA;">Алана</span></h1>
+
+        <p>
+            Алан постепенно адаптируется к твоим пожеланиям.
+            Здесь можно наблюдать, как меняется его стиль общения
+            и какие особенности становятся более выраженными.
         </p>
+
         <form method="POST"
-            action="{{ url_for('reset_adaptation') }}"
-            onsubmit="return confirm('Вернуть все настройки Алана к первоначальным значениям?')">
+              action="{{ url_for('reset_adaptation') }}"
+              onsubmit="return confirm('Вернуть все настройки Алана к первоначальным значениям?')">
 
             <button type="submit" class="btn btn-outline-danger mt-2">
                 Сбросить настройки
@@ -23,86 +30,74 @@
         </form>
     </div>
 
-    <div class="row g-3">
 
-        <div class="col-md-6">
-            <div class="card bg-dark text-light border-secondary p-3">
-                <h5>Инициативность</h5>
-                <p class="text-secondary">Как часто Алан сам предлагает темы и начинает разговоры.</p>
-                <h4>{{ settings[0] }}/100</h4>
-                <div class="progress">
-                    <div class="progress-bar bg-info"
-                         style="width: {{ settings[0] }}%">
-                    </div>
-                </div>
+    <!-- Параметры адаптации -->
+    <div class="settings-grid">
+
+        <div class="setting-card">
+            <h5>Инициативность</h5>
+            <p>Как часто Алан самостоятельно предлагает темы и начинает разговоры.</p>
+            <div class="setting-value">{{ settings[0] }} <small>/ 100</small></div>
+            <div class="progress">
+                <div class="progress-bar" data-progress="{{ settings[0] }}"></div>
             </div>
         </div>
 
-        <div class="col-md-6">
-            <div class="card bg-dark text-light border-secondary p-3">
-                <h5>Эмпатия</h5>
-                <p class="text-secondary">Насколько внимательно Алан учитывает эмоции собеседника.</p>
-                <h4>{{ settings[1] }}/100</h4>
-                <div class="progress">
-                    <div class="progress-bar bg-info"
-                         style="width: {{ settings[1] }}%">
-                    </div>
-                </div>
+        <div class="setting-card">
+            <h5>Эмпатия</h5>
+            <p>Насколько внимательно Алан учитывает эмоции собеседника.</p>
+            <div class="setting-value">{{ settings[1] }} <small>/ 100</small></div>
+            <div class="progress">
+                <div class="progress-bar" data-progress="{{ settings[1] }}"></div>
             </div>
         </div>
 
-        <div class="col-md-6">
-            <div class="card bg-dark text-light border-secondary p-3">
-                <h5>Юмор</h5>
-                <p class="text-secondary">Как часто Алан использует шутки и лёгкие замечания.</p>
-                <h4>{{ settings[2] }}/100</h4>
-                <div class="progress">
-                    <div class="progress-bar bg-info"
-                         style="width: {{ settings[2] }}%">
-                    </div>
-                </div>
+        <div class="setting-card">
+            <h5>Юмор</h5>
+            <p>Как часто Алан использует шутки и лёгкие замечания.</p>
+            <div class="setting-value">{{ settings[2] }} <small>/ 100</small></div>
+            <div class="progress">
+                <div class="progress-bar" data-progress="{{ settings[2] }}"></div>
             </div>
         </div>
 
-        <div class="col-md-6">
-            <div class="card bg-dark text-light border-secondary p-3">
-                <h5>Подробность</h5>
-                <p class="text-secondary">Насколько развёрнутыми будут ответы Алана.</p>
-                <h4>{{ settings[3] }}/100</h4>
-                <div class="progress">
-                    <div class="progress-bar bg-info"
-                         style="width: {{ settings[3] }}%">
-                    </div>
-                </div>
+        <div class="setting-card">
+            <h5>Подробность</h5>
+            <p>Насколько развёрнутыми и детальными будут ответы Алана.</p>
+            <div class="setting-value">{{ settings[3] }} <small>/ 100</small></div>
+            <div class="progress">
+                <div class="progress-bar" data-progress="{{ settings[3] }}"></div>
             </div>
         </div>
 
-        <div class="col-md-6">
-            <div class="card bg-dark text-light border-secondary p-3">
-                <h5>Личное общение</h5>
-                <p class="text-secondary">Как часто Алан интересуется повседневной жизнью и увлечениями.</p>
-                <h4>{{ settings[4] }}/100</h4>
-                <div class="progress">
-                    <div class="progress-bar bg-info"
-                         style="width: {{ settings[4] }}%">
-                    </div>
-                </div>
+        <div class="setting-card">
+            <h5>Личное общение</h5>
+            <p>Как часто Алан интересуется повседневной жизнью и увлечениями.</p>
+            <div class="setting-value">{{ settings[4] }} <small>/ 100</small></div>
+            <div class="progress">
+                <div class="progress-bar" data-progress="{{ settings[4] }}"></div>
             </div>
         </div>
 
     </div>
 
+
     <!-- История адаптации -->
-    <div class="mt-5">
-        <h4 class="mb-3">История адаптации</h4>
-        <p class="text-secondary">
-            Здесь сохраняются изменения поведения Алана и причины этих изменений.
+    <div class="settings-history">
+
+        <h2>История адаптации</h2>
+
+        <p class="settings-history-description">
+            Изменения, которые Алан внёс в своё поведение на основе твоих пожеланий.
         </p>
 
         {% if history %}
+
             <div class="d-flex flex-column gap-3">
+
                 {% for item in history %}
-                    <div class="card bg-dark text-light border-secondary p-3">
+
+                    <div class="settings-history-card">
 
                         <div class="d-flex justify-content-between flex-wrap gap-2">
                             <strong>{{ item[1] }}</strong>
@@ -123,19 +118,27 @@
                         </p>
 
                     </div>
+
                 {% endfor %}
+
             </div>
+
         {% else %}
-            <div class="card bg-dark text-secondary border-secondary p-4">
-                История адаптации пока пуста. Когда Алан изменит своё поведение
-                по твоей просьбе, здесь появится запись.
+
+            <div class="settings-history-card text-secondary">
+                История адаптации пока пуста.
             </div>
+
         {% endif %}
+
     </div>
 
-
-
-
 </div>
+
+<script>
+    document.querySelectorAll('.progress-bar').forEach(bar => {
+        bar.style.width = bar.dataset.progress + '%';
+    });
+</script>
 
 {% endblock %}

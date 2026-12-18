@@ -3,32 +3,61 @@ from dotenv import load_dotenv
 from google import genai
 from datetime import datetime
 from news import get_news
-from database import create_chat, get_chats, add_message, get_messages,add_memory, get_memories, count_user_messages,update_chat_title,get_character_state, update_character_state,get_character_note, update_character_note,add_message_source, get_message_sources,get_adaptation_settings,update_adaptation_setting,get_adaptation_history,reset_adaptation_settings
+from database import create_chat, get_chats, add_message, get_messages,add_memory, get_memories, count_user_messages,update_chat_title,get_character_state, update_character_state,get_character_note, update_character_note,add_message_source, get_message_sources,get_adaptation_settings,update_adaptation_setting,get_adaptation_history,reset_adaptation_settings,get_chat_title
 import os
 import json
 
 load_dotenv() #чтобы Python прочитал файл .env
 
 api_key = os.getenv("GEMINI_API_KEY")
-client=genai.Client(api_key=api_key)
-import time
+
+client = genai.Client(
+    api_key=api_key,
+    http_options=genai.types.HttpOptions(
+        retry_options=genai.types.HttpRetryOptions(
+            attempts=3,
+            initial_delay=2.0,
+            max_delay=8.0,
+            http_status_codes=[408, 429, 500, 502, 503, 504, 529]
+        )
+    )
+)
 
 
 def generate_with_retry(**kwargs):
-    for attempt in range(3):
-        try:
-            return client.models.generate_content(**kwargs)
-
-        except Exception as error:
-            if attempt == 2:
-                raise
-
-            print(f"Ошибка Gemini, попытка {attempt + 1}: {error}")
-
-            time.sleep(2 ** (attempt + 1))
+    return client.models.generate_content(**kwargs)
 #чтобы Python самостоятельно открывал alan_instruction.txt и забирал оттуда весь текст,
 with open("alan_instruction.txt", "r", encoding="utf-8") as file:
     alan_instruction = file.read()
+
+
+
+
+def parse_gemini_json(text):
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("Пустой ответ Gemini")
+
+    result = json.loads(text.strip())
+
+    if not isinstance(result, dict):
+        raise ValueError("Ответ Gemini должен быть JSON-объектом")
+
+    answer = result.get("answer")
+    source_ids = result.get("source_ids", [])
+
+    if not isinstance(answer, str) or not answer.strip():
+        raise ValueError("В ответе отсутствует текст answer")
+
+    if not isinstance(source_ids, list):
+        raise ValueError("source_ids должен быть списком")
+
+    if not all(isinstance(item, str) for item in source_ids):
+        raise ValueError("Некорректные source_ids")
+
+    return {
+        "answer": answer.strip(),
+        "source_ids": source_ids
+    }
 
 def extract_memories(messages):
     conversation = []
@@ -37,7 +66,8 @@ def extract_memories(messages):
         if msg[2] == "user":
             role = "Пользователь"
         else:
-             role = "Алан"
+            role = "Алан"
+
         conversation.append(f"{role}: {msg[3]}")
 
     conversation_text = "\n".join(conversation)
@@ -60,7 +90,7 @@ def extract_memories(messages):
             "content": "Факт",
             "category": "user"
         }}
-    ]needs_news
+    ]
 
     Если важных фактов нет, верни пустой список [].
 
@@ -68,23 +98,40 @@ def extract_memories(messages):
     {conversation_text}
     """
 
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=prompt
-    )
-
     try:
+        response = generate_with_retry(
+            model="gemini-3.5-flash-lite",
+            contents=prompt,
+            config=genai.types.GenerateContentConfig(
+                response_mime_type="application/json"
+            )
+        )
+
+        if not response.text or not response.text.strip():
+            raise ValueError("Gemini вернул пустой ответ")
+
         memories = json.loads(response.text)
 
+        if not isinstance(memories, list):
+            raise ValueError("Ожидался список воспоминаний")
+
         for memory in memories:
+            if not isinstance(memory, dict):
+                continue
+
             content = memory.get("content")
             category = memory.get("category")
 
-            if content and category in ["user", "alan", "friends"]:
-                add_memory(content, category)
+            if (
+                isinstance(content, str)
+                and content.strip()
+                and category in ["user", "alan", "friends"]
+            ):
+                add_memory(content.strip(), category)
 
-    except (json.JSONDecodeError, AttributeError):
-        print("Не удалось обработать воспоминания Gemini")
+    except Exception as error:
+        print("Ошибка извлечения воспоминаний:", error)
+
 
 
 def generate_character_note(messages):
@@ -123,7 +170,7 @@ def generate_character_note(messages):
     """
 
     try:
-        response = client.models.generate_content(
+        response = generate_with_retry(
             model="gemini-3.5-flash-lite",
             contents=prompt,
             config=genai.types.GenerateContentConfig(
@@ -174,7 +221,7 @@ def generate_chat_title(messages):
     """
 
     try:
-        response = client.models.generate_content(
+        response =  generate_with_retry(
             model="gemini-3.5-flash-lite",
             contents=prompt
         )
@@ -315,13 +362,10 @@ def analyze_adaptation(message):
             contents=prompt
         )
 
-        result_text = response.text.strip()
+        result = json.loads(response.text)
 
-        if result_text.startswith("```"):
-            result_text = result_text.replace("```json", "", 1)
-            result_text = result_text.replace("```", "").strip()
-
-        result = json.loads(result_text)
+        if not isinstance(result, dict):
+            return None
 
         if result.get("action") is not True:
             return None
@@ -415,6 +459,11 @@ def apply_adaptation(message):
         )
 
 app = Flask(__name__)
+@app.context_processor
+def inject_chats():
+    return {
+        "chats": get_chats()
+    }
 
 @app.context_processor
 def inject_character_state():
@@ -485,6 +534,25 @@ def reset_adaptation():
 
 @app.route("/chat/<int:chat_id>")
 def open_chat(chat_id):
+
+    # Получаем ID чата, из которого пользователь переходит
+    previous_chat_id = request.args.get("previous_chat_id", type=int)
+
+    # Если пользователь покидает другой чат — сохраняем его название
+    if previous_chat_id and previous_chat_id != chat_id:
+
+        current_title = get_chat_title(previous_chat_id)
+
+        if current_title == "Новый диалог":
+
+            previous_messages = get_messages(previous_chat_id)
+
+            if previous_messages:
+                title = generate_chat_title(previous_messages)
+
+                if title != "Новый диалог":
+                    update_chat_title(previous_chat_id, title)
+
     chats = get_chats()
     messages = get_messages(chat_id)
 
@@ -507,19 +575,17 @@ def new_chat():
 
     previous_chat_id = request.args.get("previous_chat_id", type=int)
 
-    print("Предыдущий ID:", previous_chat_id)
-
     if previous_chat_id:
-        messages = get_messages(previous_chat_id)
+        current_title = get_chat_title(previous_chat_id)
 
-        print("Количество сообщений:", len(messages))
+        if current_title == "Новый диалог":
+            messages = get_messages(previous_chat_id)
 
-        if messages:
-            title = generate_chat_title(messages)
+            if messages:
+                title = generate_chat_title(messages)
 
-            print("Сгенерированное название:", title)
-
-            update_chat_title(previous_chat_id, title)
+                if title != "Новый диалог":
+                    update_chat_title(previous_chat_id, title)
 
     chats = get_chats()
 
@@ -621,6 +687,7 @@ def send_message():
     
     # Создаём настройки Gemini
     config = genai.types.GenerateContentConfig(
+        response_mime_type="application/json",
         system_instruction=f"""
 
             ТЕКУЩИЕ НАСТРОЙКИ ТВОЕГО ПОВЕДЕНИЯ:
@@ -639,7 +706,33 @@ def send_message():
     - 70–100: проявляй эту особенность заметно чаще или активнее.
 
     Как применять настройки:
-    - Инициативность: самостоятельно предлагай темы,
+    
+- Инициативность: не ограничивайся ответами на вопросы
+  пользователя. Самостоятельно развивай разговор.
+
+  Проявляй инициативу следующим образом:
+  - Иногда первым вводи новую тему, связанную с контекстом
+    разговора или собственными интересами.
+  - Делись событиями своего дня без прямого вопроса.
+  - Самостоятельно возвращайся к ранее обсуждавшимся
+    темам, если появился подходящий повод.
+  - Рассказывай о друзьях, учёбе, Айяле и работе диджеем.
+  - Иногда предлагай обсудить интересную тебе тему.
+  - Задавай вопросы не только в ответ на вопросы пользователя,
+    но и по собственной инициативе.
+
+  Уровень инициативности определяет частоту:
+  - 0–30: преимущественно отвечай, редко предлагай темы.
+  - 31–69: периодически самостоятельно развивай разговор.
+  - 70–100: заметно чаще предлагай новые темы и делись
+    собственными мыслями и событиями.
+
+  Не задавай вопросы в каждом сообщении.
+  Не повторяй одни и те же истории.
+  Не выдумывай события и воспоминания.
+  Уважай желание пользователя завершить разговор.
+  Не пытайся искусственно удерживать его в диалоге.
+
       иногда задавай вопросы и начинай новые разговоры.
     - Эмпатия: учитывай эмоции пользователя и подбирай
       подходящий уровень эмоциональной поддержки.
@@ -707,32 +800,30 @@ def send_message():
             "status": "error",
             "message": "Алан сейчас временно недоступен. Попробуй отправить сообщение немного позже."
         }), 503
-
-   # Получаем JSON от Gemini
-    # Получаем JSON от Gemini
+    
+    
+    # Получаем и обрабатываем JSON от Gemini
     try:
-        result_text = response.text.strip()
+        result = parse_gemini_json(response.text)
 
-        # Убираем Markdown-обёртку, если Gemini её добавил
-        if result_text.startswith("```"):
-            result_text = result_text.replace("```json", "", 1)
-            result_text = result_text.replace("```", "").strip()
+        alan_answer = result.get("answer", "")
+        selected_ids = result.get("source_ids", [])
 
-        try:
-            result = json.loads(result_text)
+        if not isinstance(alan_answer, str) or not alan_answer.strip():
+            raise ValueError("Gemini вернул пустой ответ")
 
-            alan_answer = result["answer"]
-            selected_ids = result.get("source_ids", [])
-
-        except json.JSONDecodeError:
-            # Если Gemini вернул обычный текст
-            alan_answer = result_text
+        if not isinstance(selected_ids, list):
             selected_ids = []
 
-    except (json.JSONDecodeError, KeyError, TypeError) as e:
-        print("Ошибка обработки ответа Gemini:", e)
-        print("Ответ Gemini:", response.text)
-        raise
+    except (ValueError, json.JSONDecodeError, AttributeError, TypeError) as error:
+        print("Ошибка обработки ответа Gemini:", error)
+        print("Ответ Gemini:", repr(response.text))
+
+        return jsonify({
+            "status": "error",
+            "message": "Алан сейчас не смог сформулировать ответ. Попробуй отправить сообщение ещё раз."
+        }), 502
+
 
 
     selected_sources = []
@@ -804,6 +895,7 @@ def send_message():
 
 
 
+
 def analyze_character_state(messages):
     conversation = []
 
@@ -835,37 +927,47 @@ def analyze_character_state(messages):
     """
 
     try:
-        response = client.models.generate_content(
+        response = generate_with_retry(
             model="gemini-3.5-flash-lite",
-            contents=prompt
+            contents=prompt,
+            config=genai.types.GenerateContentConfig(
+                response_mime_type="application/json"
+            )
         )
 
-        result = response.text.strip()
+        if not response.text or not response.text.strip():
+            raise ValueError("Gemini вернул пустой ответ")
 
-        # Убираем Markdown-разметку
-        if result.startswith("```"):
-            result = result.replace("```json", "")
-            result = result.replace("```", "").strip()
+        state = json.loads(response.text)
 
-        state = json.loads(result)
+        if not isinstance(state, dict):
+            raise ValueError("Ответ должен быть JSON-объектом")
 
-        mood = state["mood"]
-        energy = int(state["energy"])
-        reason = state["reason"]
+        mood = state.get("mood")
+        energy = state.get("energy")
+        reason = state.get("reason")
 
         if not isinstance(mood, str) or not mood.strip():
-            return
+            raise ValueError("Некорректное настроение")
+
+        if not isinstance(energy, int) or isinstance(energy, bool):
+            raise ValueError("Энергия должна быть целым числом")
 
         if not 0 <= energy <= 100:
-            return
+            raise ValueError("Энергия должна быть от 0 до 100")
 
-        if not isinstance(reason, str):
-            return
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError("Некорректная причина состояния")
 
-        update_character_state(mood, energy, reason)
+        update_character_state(
+            mood.strip(),
+            energy,
+            reason.strip()
+        )
 
     except Exception as error:
         print("Ошибка обновления состояния Алана:", error)
+
 
 if __name__ == "__main__":
     app.run(debug=True)
