@@ -70,15 +70,19 @@ Living_Companion_AI/
 │   ├── environment.html
 │   └── setting.html
 │
-└── static/
-    ├── css/
-    │   └── style.css
-    │
-    ├── js/
-    │   └── chat.js
-    │
-    └── images/
-        └── изображения персонажа и интерфейса 
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   │
+│   ├── js/
+│   │   └── chat.js
+│   │
+│   └── images/
+│       └── изображения персонажа и интерфейса
+│
+└── screenshots/
+    └── скриншоты основных экранов приложения
+        
 ```
 
 Назначение основных файлов:
